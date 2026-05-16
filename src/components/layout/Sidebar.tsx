@@ -41,8 +41,12 @@ const Sidebar: React.FC = () => {
       ${collapsed ? 'w-16' : 'w-60'}
       min-h-screen flex-shrink-0
     `}>
-      {/* Logo */}
-      <div className={`flex items-center gap-3 px-4 py-5 border-b border-forest-700 ${collapsed ? 'justify-center' : ''}`}>
+      {/* Logo — clique pour revenir à l'accueil */}
+      <div
+        className={`flex items-center gap-3 px-4 py-5 border-b border-forest-700 cursor-pointer hover:bg-forest-800 transition-colors ${collapsed ? 'justify-center' : ''}`}
+        onClick={() => navigate('/')}
+        title="Retour à l'accueil"
+      >
         <div className="w-9 h-9 bg-amber-500 rounded-xl flex items-center justify-center flex-shrink-0">
           <BookOpen size={18} className="text-white" />
         </div>

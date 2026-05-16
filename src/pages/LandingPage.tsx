@@ -1,7 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  BookOpen, Search, Star, Clock, Shield, Users,
+  BookOpen, Search, Star, Clock, Shield, Users, X, Eye,
   ArrowRight, ChevronRight, BookMarked, Sparkles,
 } from 'lucide-react';
 import Navbar from '../components/layout/Navbar';
@@ -227,9 +227,12 @@ const FeaturesSection: React.FC = () => (
 );
 
 // ─── Catalogue section ─────────────────────────────────────────────────────────
+type BookType = typeof books[0];
+
 const CatalogueSection: React.FC = () => {
   const navigate = useNavigate();
   const [activeGenre, setActiveGenre] = useState('Tous');
+  const [previewBook, setPreviewBook] = useState<BookType | null>(null);
   const genres = ['Tous', 'Roman', 'Dystopie', 'Science-Fiction', 'Essai', 'Aventure'];
 
   const filtered = activeGenre === 'Tous' ? books.slice(0, 8) : books.filter(b => b.genre === activeGenre);
@@ -237,6 +240,66 @@ const CatalogueSection: React.FC = () => {
   return (
     <section id="catalogue" className="py-24 bg-white">
       <div className="max-w-7xl mx-auto px-6">
+
+        {/* Preview modal for landing page */}
+        {previewBook && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+            onClick={() => setPreviewBook(null)}
+          >
+            <div
+              className="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden animate-fade-up"
+              onClick={e => e.stopPropagation()}
+            >
+              <div className="relative h-52 overflow-hidden">
+                <img src={previewBook.cover} alt={previewBook.title} className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                <button
+                  onClick={() => setPreviewBook(null)}
+                  className="absolute top-4 right-4 w-8 h-8 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/40 transition-colors"
+                >
+                  <X size={16} />
+                </button>
+                <div className="absolute top-4 left-4">
+                  <span className={`text-xs font-body font-medium px-2.5 py-0.5 rounded-full ${
+                    previewBook.available ? 'bg-forest-500 text-white' : 'bg-red-500 text-white'
+                  }`}>
+                    {previewBook.available ? 'Disponible' : 'Indisponible'}
+                  </span>
+                </div>
+                <div className="absolute bottom-4 left-5 right-5">
+                  <h2 className="font-display text-xl font-bold text-white">{previewBook.title}</h2>
+                  <p className="text-white/80 text-sm font-body">{previewBook.author}</p>
+                </div>
+              </div>
+              <div className="p-6">
+                <div className="flex flex-wrap gap-2 mb-4">
+                  {[previewBook.author, String(previewBook.year), previewBook.genre].map(m => (
+                    <span key={m} className="text-xs text-gray-500 font-body bg-gray-50 border border-gray-100 px-2.5 py-1 rounded-full">{m}</span>
+                  ))}
+                  <span className="text-xs text-amber-600 font-body font-semibold bg-amber-50 px-2.5 py-1 rounded-full">★ {previewBook.rating}/5</span>
+                </div>
+                <h3 className="text-xs font-body font-semibold text-gray-400 uppercase tracking-widest mb-2">Résumé</h3>
+                <p className="text-sm text-gray-600 font-body leading-relaxed mb-6">{previewBook.description}</p>
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => setPreviewBook(null)}
+                    className="flex-1 py-2.5 rounded-full border-2 border-gray-200 text-sm font-body text-gray-600 hover:bg-gray-50 transition-colors"
+                  >
+                    Fermer
+                  </button>
+                  <button
+                    onClick={() => navigate('/register')}
+                    className="flex-1 py-2.5 rounded-full bg-amber-500 text-white text-sm font-body font-semibold hover:bg-amber-600 transition-colors"
+                  >
+                    S'inscrire pour emprunter
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
           <div>
             <span className="text-xs font-body font-semibold text-amber-600 tracking-widest uppercase">Catalogue</span>
@@ -272,7 +335,7 @@ const CatalogueSection: React.FC = () => {
             <div
               key={book.id}
               className="group cursor-pointer"
-              onClick={() => navigate('/register')}
+              onClick={() => setPreviewBook(book)}
             >
               <div className="relative overflow-hidden rounded-xl mb-3 aspect-[3/4] bg-gray-100">
                 <img
@@ -280,10 +343,12 @@ const CatalogueSection: React.FC = () => {
                   alt={book.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3">
-                  <Button variant="secondary" size="sm" fullWidth>
-                    Emprunter
-                  </Button>
+                {/* Hover overlay */}
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
+                  <div className="flex items-center gap-1.5 bg-white/90 text-forest-800 text-xs font-body font-semibold px-3 py-1.5 rounded-full">
+                    <Eye size={12} />
+                    Voir le résumé
+                  </div>
                 </div>
                 {!book.available && (
                   <div className="absolute top-2 right-2 bg-red-500 text-white text-xs font-body px-2 py-0.5 rounded-full">

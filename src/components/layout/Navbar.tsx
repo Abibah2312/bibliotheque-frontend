@@ -9,7 +9,7 @@ const Navbar: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
+    const handleScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -23,16 +23,20 @@ const Navbar: React.FC = () => {
 
   return (
     <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-      scrolled ? 'bg-white/95 backdrop-blur-md shadow-md py-3' : 'bg-transparent py-5'
+      scrolled
+        ? 'bg-white/95 backdrop-blur-md shadow-md py-3'
+        : 'bg-transparent py-5'
     }`}>
       <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
         {/* Logo */}
         <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => navigate('/')}>
-          <div className="w-9 h-9 bg-forest-700 rounded-xl flex items-center justify-center">
-            <BookOpen size={18} className="text-amber-400" />
+          <div className="w-9 h-9 bg-amber-500 rounded-xl flex items-center justify-center">
+            <BookOpen size={18} className="text-white" />
           </div>
-          <span className="font-display text-xl font-bold text-forest-800">
-            Biblio<span className="text-amber-500">Tech</span>
+          <span className={`font-display text-xl font-bold transition-colors duration-300 ${
+            scrolled ? 'text-forest-800' : 'text-white'
+          }`}>
+            Biblio<span className={scrolled ? 'text-amber-500' : 'text-amber-300'}>Tech</span>
           </span>
         </div>
 
@@ -42,7 +46,11 @@ const Navbar: React.FC = () => {
             <a
               key={link.label}
               href={link.href}
-              className="text-sm font-body font-medium text-grey-600 hover:text-forest-700 transition-colors"
+              className={`text-sm font-body font-medium transition-colors duration-300 ${
+                scrolled
+                  ? 'text-gray-600 hover:text-forest-700'
+                  : 'text-white/90 hover:text-white'
+              }`}
             >
               {link.label}
             </a>
@@ -51,17 +59,31 @@ const Navbar: React.FC = () => {
 
         {/* Desktop CTA */}
         <div className="hidden md:flex items-center gap-3">
-          <Button variant="ghost" size="sm" onClick={() => navigate('/login')}>
+          <button
+            onClick={() => navigate('/login')}
+            className={`text-sm font-body font-medium px-4 py-2 rounded-full transition-all duration-300 ${
+              scrolled
+                ? 'text-forest-700 hover:bg-forest-50'
+                : 'text-white hover:bg-white/10'
+            }`}
+          >
             Se connecter
-          </Button>
-          <Button variant="primary" size="sm" onClick={() => navigate('/register')}>
+          </button>
+          <button
+            onClick={() => navigate('/register')}
+            className={`text-sm font-body font-medium px-5 py-2 rounded-full transition-all duration-300 ${
+              scrolled
+                ? 'bg-forest-700 text-white hover:bg-forest-800 shadow-md'
+                : 'bg-amber-500 text-white hover:bg-amber-400 shadow-md'
+            }`}
+          >
             S'inscrire
-          </Button>
+          </button>
         </div>
 
         {/* Mobile hamburger */}
         <button
-          className="md:hidden text-forest-700"
+          className={`md:hidden transition-colors ${scrolled ? 'text-forest-700' : 'text-white'}`}
           onClick={() => setMobileOpen(!mobileOpen)}
         >
           {mobileOpen ? <X size={24} /> : <Menu size={24} />}
@@ -70,24 +92,30 @@ const Navbar: React.FC = () => {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="md:hidden bg-white border-t border-gray-100 px-6 py-4 space-y-3">
+        <div className="md:hidden bg-white border-t border-gray-100 px-6 py-4 space-y-3 shadow-lg">
           {links.map(link => (
             <a
               key={link.label}
               href={link.href}
-              className="block text-sm font-body text-gray-600 py-2"
+              className="block text-sm font-body text-gray-600 py-2 hover:text-forest-700 transition-colors"
               onClick={() => setMobileOpen(false)}
             >
               {link.label}
             </a>
           ))}
           <div className="flex gap-3 pt-2">
-            <Button variant="outline" size="sm" fullWidth onClick={() => navigate('/login')}>
+            <button
+              onClick={() => { navigate('/login'); setMobileOpen(false); }}
+              className="flex-1 text-sm font-body font-medium py-2 rounded-full border-2 border-forest-700 text-forest-700 hover:bg-forest-50 transition-colors"
+            >
               Se connecter
-            </Button>
-            <Button variant="primary" size="sm" fullWidth onClick={() => navigate('/register')}>
+            </button>
+            <button
+              onClick={() => { navigate('/register'); setMobileOpen(false); }}
+              className="flex-1 text-sm font-body font-medium py-2 rounded-full bg-forest-700 text-white hover:bg-forest-800 transition-colors"
+            >
               S'inscrire
-            </Button>
+            </button>
           </div>
         </div>
       )}

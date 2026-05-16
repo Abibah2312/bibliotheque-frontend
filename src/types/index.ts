@@ -34,15 +34,8 @@ export interface User {
 export interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<boolean>;
-  register: (name: string, email: string, password: string) => Promise<boolean>;
+  login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  register: (name: string, email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
-}
-
-export interface StatCard {
-  label: string;
-  value: string | number;
-  change: string;
-  positive: boolean;
-  icon: string;
+  incrementBorrowed: () => void;
 }

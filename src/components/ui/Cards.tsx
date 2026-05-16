@@ -3,7 +3,7 @@ import React from 'react';
 // Badge component
 interface BadgeProps {
   children: React.ReactNode;
-  variant?: 'success' | 'warning' | 'danger' | 'info' | 'neutral';
+  variant?: 'success' | 'warning' | 'danger' | 'info' | 'neutral' | 'purple';
   className?: string;
 }
 
@@ -14,6 +14,7 @@ export const Badge: React.FC<BadgeProps> = ({ children, variant = 'neutral', cla
     danger: 'bg-red-100 text-red-600',
     info: 'bg-blue-100 text-blue-600',
     neutral: 'bg-gray-100 text-gray-600',
+    purple: 'bg-purple-100 text-purple-700',
   };
 
   return (

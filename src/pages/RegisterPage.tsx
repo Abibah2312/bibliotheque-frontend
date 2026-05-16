@@ -26,23 +26,17 @@ const RegisterPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!name || !email || !password) {
-      setError('Veuillez remplir tous les champs.');
-      return;
-    }
-    if (password !== confirmPassword) {
-      setError('Les mots de passe ne correspondent pas.');
-      return;
-    }
-    if (password.length < 6) {
-      setError('Le mot de passe doit contenir au moins 6 caractères.');
-      return;
-    }
+    if (!name || !email || !password) { setError('Veuillez remplir tous les champs.'); return; }
+    if (password !== confirmPassword) { setError('Les mots de passe ne correspondent pas.'); return; }
+    if (password.length < 6) { setError('Le mot de passe doit contenir au moins 6 caractères.'); return; }
     setLoading(true);
-    const success = await register(name, email, password);
+    const result = await register(name, email, password);
     setLoading(false);
-    if (success) navigate('/dashboard');
-    else setError('Une erreur est survenue. Veuillez réessayer.');
+    if (result.success) {
+      navigate('/dashboard');
+    } else {
+      setError(result.error ?? 'Erreur lors de la création du compte.');
+    }
   };
 
   return (
@@ -50,28 +44,11 @@ const RegisterPage: React.FC = () => {
       <div className="animate-fade-up">
         <p className="text-sm font-body text-amber-600 font-semibold mb-1">Rejoignez-nous !</p>
         <h1 className="font-display text-3xl font-bold text-gray-900 mb-2">Inscription</h1>
-        <p className="text-sm text-gray-500 font-body mb-8">
-          Créez votre compte et commencez à explorer notre bibliothèque.
-        </p>
+        <p className="text-sm text-gray-500 font-body mb-8">Créez votre compte et commencez à explorer notre bibliothèque.</p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <Input
-            label="Nom complet"
-            type="text"
-            placeholder="Aminata Diallo"
-            value={name}
-            onChange={e => setName(e.target.value)}
-            required
-          />
-
-          <Input
-            label="Email"
-            type="email"
-            placeholder="votre@email.com"
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-            required
-          />
+          <Input label="Nom complet" type="text" placeholder="Aminata Diallo" value={name} onChange={e => setName(e.target.value)} required />
+          <Input label="Email" type="email" placeholder="votre@email.com" value={email} onChange={e => setEmail(e.target.value)} required />
 
           <Input
             label="Mot de passe"
@@ -81,17 +58,12 @@ const RegisterPage: React.FC = () => {
             onChange={e => setPassword(e.target.value)}
             required
             rightElement={
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="text-gray-400 hover:text-forest-600 transition-colors"
-              >
+              <button type="button" onClick={() => setShowPassword(!showPassword)} className="text-gray-400 hover:text-forest-600 transition-colors">
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             }
           />
 
-          {/* Password strength */}
           {password && (
             <div className="flex gap-3 flex-wrap">
               {passwordRules.map(rule => (
@@ -119,14 +91,7 @@ const RegisterPage: React.FC = () => {
             </div>
           )}
 
-          <Button
-            type="submit"
-            variant="secondary"
-            size="lg"
-            fullWidth
-            disabled={loading}
-            className="mt-2"
-          >
+          <Button type="submit" variant="secondary" size="lg" fullWidth disabled={loading} className="mt-2">
             {loading ? (
               <span className="flex items-center gap-2">
                 <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
@@ -141,9 +106,7 @@ const RegisterPage: React.FC = () => {
 
         <p className="mt-6 text-center text-sm font-body text-gray-500">
           Déjà un compte ?{' '}
-          <Link to="/login" className="text-amber-600 hover:text-amber-700 font-semibold transition-colors">
-            Se connecter
-          </Link>
+          <Link to="/login" className="text-amber-600 hover:text-amber-700 font-semibold transition-colors">Se connecter</Link>
         </p>
       </div>
     </AuthLayout>
